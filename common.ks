@@ -39,3 +39,15 @@ const iter = (
         )
     };
 );
+
+const array = (
+    module:
+
+    const repeat = [T] (elem :: T, .count :: Int32) -> ArrayList.t[T] => (
+        let mut a = ArrayList.new();
+        for _ in std.range.range(0, count) do (
+            &mut a |> ArrayList.push_back(elem);
+        );
+        a
+    );
+);
