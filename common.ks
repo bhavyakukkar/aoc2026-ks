@@ -27,6 +27,15 @@ const iter = (
 
     use std.iter.Iterable;
 
+    const filter = [T] (
+        iter :: Iterable[T],
+        f :: type (&T) -> Bool,
+    ) -> Iterable[T] => {
+        .iter = @move consumer => (
+            iter.iter(t => if f(&t) then consumer(t));
+        )
+    };
+
     const filter_map = [T, U] (
         iter :: Iterable[T],
         f :: T -> Option.t[U],
@@ -37,6 +46,14 @@ const iter = (
                 | :None => ()
             ))
         )
+    };
+
+    const once = [T] (
+        item :: T,
+    ) -> Iterable[T] => {
+        .iter = @move consumer => (
+            consumer(item);
+        ),
     };
 );
 

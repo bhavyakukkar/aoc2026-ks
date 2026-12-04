@@ -24,6 +24,7 @@
             libunwind
             clang
           ];
+          KAST_SRC = "${inputs.kast}";
           KAST_LIB = "${kast}";
           CFLAGS = "-O0 -g -fsanitize=address,undefined,leak -lbacktrace -lunwind";
         };
