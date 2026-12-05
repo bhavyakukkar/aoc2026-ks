@@ -12,5 +12,5 @@ ${BUILD}/day${DAY}.c: day${DAY}/main.ks common.ks
 	cd day${DAY} && \
 	kast compile --target c --output ../$@ main.ks
 ${BUILD}/day${DAY}: ${BUILD}/day${DAY}.c
-	gcc ${CFLAGS} -I${KAST_LIB}/c-runtime/include -o $@ $< ${KAST_LIB}/c-runtime/src/*
+	gcc ${CFLAGS} -I${KAST_LIB}/c-runtime/include -lm -o $@ $< ${KAST_LIB}/c-runtime/src/*
 

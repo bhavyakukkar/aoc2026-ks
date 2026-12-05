@@ -22,6 +22,24 @@ const get_part = () -> (:P1 | :P2) => (
     else panic(&format!("unknown PART: `\(raw)`, expecting `1` or `2`") |> as_str)
 );
 
+const ordset = (
+    use std.iter.Iterable;
+
+    module:
+
+    use std.collections.OrdSet;
+
+    const from_iter = [T] (
+        iter :: Iterable[T],
+    ) -> OrdSet.t[T] => (
+        let mut o = OrdSet.new();
+        iter.iter(item => (
+            &mut o |> OrdSet.add(item);
+        ));
+        o
+    );
+);
+
 const iter = (
     module:
 
@@ -55,6 +73,27 @@ const iter = (
             consumer(item);
         ),
     };
+
+    const next = [T] (
+        iter :: &mut Iterable[T],
+    ) -> Option.t[T] => (
+        unwindable a ( 
+            iter^.iter(t => unwind a :Some t);
+            :None
+        )
+    );
+
+    const fold = [T, U] (
+        iter :: Iterable[T],
+        .init :: U,
+        f :: (.state :: U, .item :: T) -> U,
+    ) -> U => (
+        let mut state = init;
+        iter.iter(item => (
+            state = f(.state, .item);
+        ));
+        state
+    );
 );
 
 const array = (
@@ -66,5 +105,11 @@ const array = (
             &mut a |> ArrayList.push_back(elem);
         );
         a
+    );
+
+    const extend = [T] (self :: &mut ArrayList.t[T], iter :: std.iter.Iterable[T]) => (
+        for item in iter do (
+            self |> ArrayList.push_back(item);
+        );
     );
 );
