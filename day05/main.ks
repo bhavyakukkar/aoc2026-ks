@@ -110,29 +110,70 @@ let mut paths = &buttons
 
 const LIMIT :: Int32 = 3;
 
+# used in the loop only when part 2
+let mut displays = OrdSet.new();
+
 loop (
     let mut new_paths = ArrayList.new();
+    let init = match part with (
+        | :P1 => false # if any path reaches depth `LIMIT`, we're done
+        | :P2 => true # if all paths produced no new paths, we're done
+    );
     let all_paths_done = {.iter = (0..ArrayList.length(&paths)).iter }
-        |> iter.fold(.init = false, (.state = touched_limit, .item = i) => with_return (
-            let path = &mut paths |> ArrayList.at_mut(i);
-            if path^.done then return touched_limit;
-            let num_seen = &path^.seen |> Seen.length;
+        |> iter.fold(.init, (.state, .item = i) => (
+            match part with (
+                | :P1 => with_return (
+                    let touched_limit = state;
 
-            let will_touch_limit = num_seen == LIMIT - 1;
-            for {button_id, button} in &buttons |> ArrayList.iter |> std.iter.enumerate do (
-                &mut new_paths |> ArrayList.push_back({
-                    .seen = (
-                        let mut seen = &path^.seen |> Seen.clone;
-                        &mut seen |> Seen.see(button_id);
-                        seen
-                    ),
-                    .done = false,
-                    .display = path^.display |> invoke_button(button),
-                });
-            );
-            path^.done = true;
+                    let path = &mut paths |> ArrayList.at_mut(i);
+                    if path^.done then return touched_limit;
+                    let num_seen = &path^.seen |> Seen.length;
 
-            touched_limit or will_touch_limit
+                    let will_touch_limit = num_seen == LIMIT - 1;
+                    for {button_id, button} in &buttons |> ArrayList.iter |> std.iter.enumerate do (
+                        &mut new_paths |> ArrayList.push_back({
+                            .seen = (
+                                let mut seen = &path^.seen |> Seen.clone;
+                                &mut seen |> Seen.see(button_id);
+                                seen
+                            ),
+                            .done = false,
+                            .display = path^.display |> invoke_button(button),
+                        });
+                    );
+                    path^.done = true;
+
+                    touched_limit or will_touch_limit
+                )
+                | :P2 => with_return (
+                    let all_paths_done = state;
+
+                    let path = &mut paths |> ArrayList.at_mut(i);
+                    if path^.done or &displays |> OrdSet.contains(&path^.display) then
+                        return all_paths_done;
+
+                    &mut displays |> OrdSet.add(path^.display);
+
+                    let mut paths_were_inserted = false;
+                    for {button_id, button} in &buttons |> ArrayList.iter |> std.iter.enumerate do (
+                        let new_display = path^.display |> invoke_button(button);
+                        if new_display > 9999 then continue;
+
+                        &mut new_paths |> ArrayList.push_back({
+                            .seen = (
+                                let mut seen = &path^.seen |> Seen.clone;
+                                &mut seen |> Seen.see(button_id);
+                                seen
+                            ),
+                            .done = false,
+                            .display = new_display,
+                        });
+                        paths_were_inserted = true;
+                    );
+                    path^.done = true;
+                    not paths_were_inserted
+                )
+            )
         ));
     &mut paths |> array.extend(new_paths |> ArrayList.into_iter);
     #std.io.input("continue? ");
@@ -140,16 +181,24 @@ loop (
 );
 
 let mut sum = 0;
-let mut displays = OrdSet.new();
-for path in paths |> ArrayList.into_iter do (
-    if &displays |> OrdSet.contains(&path.display) then continue;
-    print!("\(path.display): [");
-    for id in path.seen.0 |> ArrayList.into_iter do (
-        print!(" -> \(id)");
-    );
-    println!("]");
-    sum += path.display;
-    &mut displays |> OrdSet.add(path.display);
+match part with (
+    | :P1 => (
+        for path in paths |> ArrayList.into_iter do (
+            if &displays |> OrdSet.contains(&path.display) then continue;
+            print!("\(path.display): [");
+            for id in path.seen.0 |> ArrayList.into_iter do (
+                print!(" -> \(id)");
+            );
+            println!("]");
+            sum += path.display;
+            &mut displays |> OrdSet.add(path.display);
+        )
+    )
+    | :P2 => (
+        for display in displays |> OrdSet.into_iter do (
+            sum += display;
+        );
+    )
 );
 
 dbg.print(sum);
