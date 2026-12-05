@@ -95,6 +95,7 @@ impl Seen as module = (
 
 const Path = newtype {
     .seen :: Seen,
+    .done :: Bool,
     .display :: Int32,
 };
 
@@ -103,7 +104,7 @@ let mut paths = &buttons
     |> std.iter.map({i, button} -> Path => (
         let mut seen = Seen.new();
         &mut seen |> Seen.see(i);
-        {.seen, .display = invoke_button(0, button)}
+        {.seen, .done = false, .display = invoke_button(0, button)}
     ))
     |> ArrayList.from_iter;
 
@@ -113,7 +114,8 @@ loop (
     let mut new_paths = ArrayList.new();
     let all_paths_done = {.iter = (0..ArrayList.length(&paths)).iter }
         |> iter.fold(.init = false, (.state = touched_limit, .item = i) => with_return (
-            let path = &paths |> ArrayList.at(i);
+            let path = &mut paths |> ArrayList.at_mut(i);
+            if path^.done then return touched_limit;
             let num_seen = &path^.seen |> Seen.length;
 
             let will_touch_limit = num_seen == LIMIT - 1;
@@ -124,9 +126,11 @@ loop (
                         &mut seen |> Seen.see(button_id);
                         seen
                     ),
+                    .done = false,
                     .display = path^.display |> invoke_button(button),
                 });
             );
+            path^.done = true;
 
             touched_limit or will_touch_limit
         ));
