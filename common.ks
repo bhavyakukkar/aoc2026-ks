@@ -74,6 +74,14 @@ const iter = (
         ),
     };
 
+    const copied = [T] (
+        iter :: Iterable[type (&T)],
+    ) -> Iterable[T] => {
+        .iter = @move consumer => (
+            iter.iter(t => consumer(t^));
+        ),
+    };
+
     const next = [T] (
         iter :: &mut Iterable[T],
     ) -> Option.t[T] => (

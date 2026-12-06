@@ -7,6 +7,8 @@ PART ?= 1
 run: ${BUILD}/day${DAY}
 	cd day${DAY} && \
 	INPUT=${INPUT} PART=${PART} ../${BUILD}/day${DAY}
+build: ${BUILD}/day${DAY}
+	@echo built
 
 ${BUILD}/day${DAY}.c: day${DAY}/main.ks common.ks
 	cd day${DAY} && \
